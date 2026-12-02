@@ -1,0 +1,23 @@
+<properties>
+    <property id="Theme" type="number">0</property>
+    <property id="TimeStyle" type="number">0</property>
+    <property id="TimeColor" type="number">0</property>
+    <property id="Field1" type="number">0</property>
+    <property id="Field2" type="number">1</property>
+    <property id="Field3" type="number">2</property>
+    <property id="ShowHijri" type="boolean">true</property>
+    <property id="HijriAdj" type="number">0</property>
+    <property id="ShowProgress" type="boolean">true</property>
+    <property id="AfterWindow" type="number">15</property>
+    <property id="LocSrc" type="number">0</property>
+    <property id="Lat" type="float">-6.2088</property>
+    <property id="Lon" type="float">106.8456</property>
+    <property id="Method" type="number">0</property>
+    <property id="AsrSchool" type="number">0</property>
+    <property id="AdjFajr" type="number">0</property>
+    <property id="AdjDhuhr" type="number">0</property>
+    <property id="AdjAsr" type="number">0</property>
+    <property id="AdjMaghrib" type="number">0</property>
+    <property id="AdjIsha" type="number">0</property>
+    <property id="CalInterval" type="number">7</property>
+</properties>

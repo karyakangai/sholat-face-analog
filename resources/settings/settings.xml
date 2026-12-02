@@ -1,0 +1,143 @@
+<settings>
+    <setting propertyKey="@Properties.Theme" title="@Strings.sTheme">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.tEmerald</listEntry>
+            <listEntry value="1">@Strings.tGold</listEntry>
+            <listEntry value="2">@Strings.tBlue</listEntry>
+            <listEntry value="3">@Strings.tTeal</listEntry>
+            <listEntry value="4">@Strings.tOrange</listEntry>
+            <listEntry value="5">@Strings.tRed</listEntry>
+            <listEntry value="6">@Strings.tPurple</listEntry>
+            <listEntry value="7">@Strings.tWhite</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.TimeStyle" title="@Strings.sTimeStyle">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.ySolid</listEntry>
+            <listEntry value="1">@Strings.yOutline</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.TimeColor" title="@Strings.sTimeColor">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.cCream</listEntry>
+            <listEntry value="1">@Strings.cWhite</listEntry>
+            <listEntry value="2">@Strings.cAccent</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.Field1" title="@Strings.sField1">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.fHR</listEntry>
+            <listEntry value="1">@Strings.fBat</listEntry>
+            <listEntry value="2">@Strings.fSteps</listEntry>
+            <listEntry value="3">@Strings.fCal</listEntry>
+            <listEntry value="4">@Strings.fBB</listEntry>
+            <listEntry value="5">@Strings.fStress</listEntry>
+            <listEntry value="6">@Strings.fDist</listEntry>
+            <listEntry value="7">@Strings.fFloors</listEntry>
+            <listEntry value="8">@Strings.fNotif</listEntry>
+            <listEntry value="9">@Strings.fSolar</listEntry>
+            <listEntry value="10">@Strings.fActMin</listEntry>
+            <listEntry value="11">@Strings.fNone</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.Field2" title="@Strings.sField2">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.fHR</listEntry>
+            <listEntry value="1">@Strings.fBat</listEntry>
+            <listEntry value="2">@Strings.fSteps</listEntry>
+            <listEntry value="3">@Strings.fCal</listEntry>
+            <listEntry value="4">@Strings.fBB</listEntry>
+            <listEntry value="5">@Strings.fStress</listEntry>
+            <listEntry value="6">@Strings.fDist</listEntry>
+            <listEntry value="7">@Strings.fFloors</listEntry>
+            <listEntry value="8">@Strings.fNotif</listEntry>
+            <listEntry value="9">@Strings.fSolar</listEntry>
+            <listEntry value="10">@Strings.fActMin</listEntry>
+            <listEntry value="11">@Strings.fNone</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.Field3" title="@Strings.sField3">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.fHR</listEntry>
+            <listEntry value="1">@Strings.fBat</listEntry>
+            <listEntry value="2">@Strings.fSteps</listEntry>
+            <listEntry value="3">@Strings.fCal</listEntry>
+            <listEntry value="4">@Strings.fBB</listEntry>
+            <listEntry value="5">@Strings.fStress</listEntry>
+            <listEntry value="6">@Strings.fDist</listEntry>
+            <listEntry value="7">@Strings.fFloors</listEntry>
+            <listEntry value="8">@Strings.fNotif</listEntry>
+            <listEntry value="9">@Strings.fSolar</listEntry>
+            <listEntry value="10">@Strings.fActMin</listEntry>
+            <listEntry value="11">@Strings.fNone</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.ShowProgress" title="@Strings.sShowProgress">
+        <settingConfig type="boolean"/>
+    </setting>
+    <setting propertyKey="@Properties.ShowHijri" title="@Strings.sShowHijri">
+        <settingConfig type="boolean"/>
+    </setting>
+    <setting propertyKey="@Properties.HijriAdj" title="@Strings.sHijriAdj">
+        <settingConfig type="numeric" min="-2" max="2"/>
+    </setting>
+    <setting propertyKey="@Properties.AfterWindow" title="@Strings.sAfterWindow">
+        <settingConfig type="numeric" min="0" max="60"/>
+    </setting>
+    <setting propertyKey="@Properties.LocSrc" title="@Strings.sLocSrc">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.lAuto</listEntry>
+            <listEntry value="1">@Strings.lManual</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.Lat" title="@Strings.sLat">
+        <settingConfig type="numeric" min="-90" max="90"/>
+    </setting>
+    <setting propertyKey="@Properties.Lon" title="@Strings.sLon">
+        <settingConfig type="numeric" min="-180" max="180"/>
+    </setting>
+    <setting propertyKey="@Properties.Method" title="@Strings.sMethod">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.m0</listEntry>
+            <listEntry value="1">@Strings.m1</listEntry>
+            <listEntry value="2">@Strings.m2</listEntry>
+            <listEntry value="3">@Strings.m3</listEntry>
+            <listEntry value="4">@Strings.m4</listEntry>
+            <listEntry value="5">@Strings.m5</listEntry>
+            <listEntry value="6">@Strings.m6</listEntry>
+            <listEntry value="7">@Strings.m7</listEntry>
+            <listEntry value="8">@Strings.m8</listEntry>
+            <listEntry value="9">@Strings.m9</listEntry>
+            <listEntry value="10">@Strings.m10</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.AsrSchool" title="@Strings.sAsrSchool">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.aShafii</listEntry>
+            <listEntry value="1">@Strings.aHanafi</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.AdjFajr" title="@Strings.sAdjFajr">
+        <settingConfig type="numeric" min="-30" max="30"/>
+    </setting>
+    <setting propertyKey="@Properties.AdjDhuhr" title="@Strings.sAdjDhuhr">
+        <settingConfig type="numeric" min="-30" max="30"/>
+    </setting>
+    <setting propertyKey="@Properties.AdjAsr" title="@Strings.sAdjAsr">
+        <settingConfig type="numeric" min="-30" max="30"/>
+    </setting>
+    <setting propertyKey="@Properties.AdjMaghrib" title="@Strings.sAdjMaghrib">
+        <settingConfig type="numeric" min="-30" max="30"/>
+    </setting>
+    <setting propertyKey="@Properties.AdjIsha" title="@Strings.sAdjIsha">
+        <settingConfig type="numeric" min="-30" max="30"/>
+    </setting>
+    <setting propertyKey="@Properties.CalInterval" title="@Strings.sCalInterval">
+        <settingConfig type="list">
+            <listEntry value="7">@Strings.cWeekly</listEntry>
+            <listEntry value="3">@Strings.c3</listEntry>
+            <listEntry value="1">@Strings.cDaily</listEntry>
+            <listEntry value="0">@Strings.cOff</listEntry>
+        </settingConfig>
+    </setting>
+</settings>

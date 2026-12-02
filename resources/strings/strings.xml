@@ -1,0 +1,75 @@
+<strings>
+    <string id="AppName">Sholat Face Analog</string>
+    <string id="sTheme">Tema warna</string>
+    <string id="sTimeStyle">Gaya angka jam</string>
+    <string id="sTimeColor">Warna angka jam</string>
+    <string id="sField1">Data kiri</string>
+    <string id="sField2">Data tengah</string>
+    <string id="sField3">Data kanan</string>
+    <string id="sShowHijri">Tampilkan tanggal Hijriah</string>
+    <string id="sHijriAdj">Koreksi Hijriah (hari, -2..2)</string>
+    <string id="sShowProgress">Cincin progres ke sholat berikutnya</string>
+    <string id="sAfterWindow">Tampilkan "WAKTU ..." selama (menit)</string>
+    <string id="sLocSrc">Sumber lokasi</string>
+    <string id="sLat">Lintang manual (contoh -6.20792)</string>
+    <string id="sLon">Bujur manual (contoh 106.79723)</string>
+    <string id="sMethod">Metode perhitungan</string>
+    <string id="sAsrSchool">Mazhab Ashar</string>
+    <string id="sAdjFajr">Koreksi Subuh (menit)</string>
+    <string id="sAdjDhuhr">Koreksi Dzuhur (menit)</string>
+    <string id="sAdjAsr">Koreksi Ashar (menit)</string>
+    <string id="sAdjMaghrib">Koreksi Maghrib (menit)</string>
+    <string id="sAdjIsha">Koreksi Isya (menit)</string>
+    <string id="sCalInterval">Kalibrasi api.aladhan.com</string>
+
+    <string id="tEmerald">Hijau zamrud</string>
+    <string id="tGold">Emas</string>
+    <string id="tBlue">Biru</string>
+    <string id="tTeal">Toska</string>
+    <string id="tOrange">Oranye</string>
+    <string id="tRed">Merah</string>
+    <string id="tPurple">Ungu</string>
+    <string id="tWhite">Putih (monokrom)</string>
+
+    <string id="ySolid">Solid tebal</string>
+    <string id="yOutline">Outline</string>
+    <string id="cCream">Krem</string>
+    <string id="cWhite">Putih</string>
+    <string id="cAccent">Sama dengan warna tema</string>
+
+    <string id="fHR">Detak jantung</string>
+    <string id="fBat">Baterai</string>
+    <string id="fSteps">Langkah</string>
+    <string id="fCal">Kalori</string>
+    <string id="fBB">Body Battery</string>
+    <string id="fStress">Stres</string>
+    <string id="fDist">Jarak hari ini (km)</string>
+    <string id="fFloors">Lantai naik</string>
+    <string id="fNotif">Notifikasi</string>
+    <string id="fSolar">Intensitas solar</string>
+    <string id="fActMin">Menit intensitas (minggu)</string>
+    <string id="fNone">Kosong</string>
+
+    <string id="lAuto">Otomatis (lokasi ponsel / GPS terakhir)</string>
+    <string id="lManual">Manual (lintang &amp; bujur)</string>
+
+    <string id="m0">Kemenag RI</string>
+    <string id="m1">JAKIM (Malaysia)</string>
+    <string id="m2">MUIS (Singapura)</string>
+    <string id="m3">Muslim World League</string>
+    <string id="m4">ISNA (Amerika Utara)</string>
+    <string id="m5">Mesir (Egyptian GAS)</string>
+    <string id="m6">Umm al-Qura (Makkah)</string>
+    <string id="m7">Karachi</string>
+    <string id="m8">Diyanet (Turki)</string>
+    <string id="m9">Gulf Region</string>
+    <string id="m10">UOIF (Prancis)</string>
+
+    <string id="aShafii">Syafi'i (jumhur)</string>
+    <string id="aHanafi">Hanafi</string>
+
+    <string id="cOff">Mati</string>
+    <string id="cDaily">Setiap hari</string>
+    <string id="c3">Setiap 3 hari</string>
+    <string id="cWeekly">Seminggu sekali</string>
+</strings>

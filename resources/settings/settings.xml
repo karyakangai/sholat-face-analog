@@ -11,19 +11,6 @@
             <listEntry value="7">@Strings.tWhite</listEntry>
         </settingConfig>
     </setting>
-    <setting propertyKey="@Properties.TimeStyle" title="@Strings.sTimeStyle">
-        <settingConfig type="list">
-            <listEntry value="0">@Strings.ySolid</listEntry>
-            <listEntry value="1">@Strings.yOutline</listEntry>
-        </settingConfig>
-    </setting>
-    <setting propertyKey="@Properties.TimeColor" title="@Strings.sTimeColor">
-        <settingConfig type="list">
-            <listEntry value="0">@Strings.cCream</listEntry>
-            <listEntry value="1">@Strings.cWhite</listEntry>
-            <listEntry value="2">@Strings.cAccent</listEntry>
-        </settingConfig>
-    </setting>
     <setting propertyKey="@Properties.Field1" title="@Strings.sField1">
         <settingConfig type="list">
             <listEntry value="0">@Strings.fHR</listEntry>

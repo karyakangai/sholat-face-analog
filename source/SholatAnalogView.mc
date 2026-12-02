@@ -13,11 +13,15 @@ import Toybox.Time.Gregorian;
 import Toybox.WatchUi;
 import Toybox.Weather;
 
+// Analog watch face. Hands show the time; the rim shows the prayers of the
+// next 12 hours at their hour-hand angle; the text below the center counts
+// down to the next prayer. Every coordinate is designed at 260 px and scaled by z().
 class SholatAnalogView extends WatchUi.WatchFace {
 
     // ---- static text ----
     const NAMES = ["SUBUH", "DZUHUR", "ASHAR", "MAGHRIB", "ISYA"];
     const SHORT = ["SUB", "DZU", "ASH", "MAG", "ISY"];
+    const INITIAL = ["S", "D", "A", "M", "I"];
     const DAYS = ["MINGGU", "SENIN", "SELASA", "RABU", "KAMIS", "JUMAT", "SABTU"];
     const DAYS3 = ["MIN", "SEN", "SEL", "RAB", "KAM", "JUM", "SAB"];
     const MONTHS = ["JAN", "FEB", "MAR", "APR", "MEI", "JUN", "JUL", "AGU", "SEP", "OKT", "NOV", "DES"];
@@ -25,11 +29,18 @@ class SholatAnalogView extends WatchUi.WatchFace {
                      "RAJAB", "SYA'BAN", "RAMADHAN", "SYAWAL", "DZULQA'DAH", "DZULHIJJAH"];
     const ACCENTS = [0x00AA55, 0xFFAA00, 0x00AAFF, 0x00FFAA, 0xFF5500, 0xFF5555, 0xAA55FF, 0xFFFFFF];
 
+    // ---- layout (260 px design) ----
+    const R_TICK = 128;     // outer edge of the minute track
+    const R_ARC = 112;      // progress arc
+    const R_MK_IN = 103;    // prayer marker, inner end
+    const R_MK_OUT = 121;   // prayer marker, outer end
+    const R_INIT = 93;      // prayer initial (S/D/A/M/I)
+    const L_HOUR = 64;      // hour hand length
+    const L_MIN = 98;       // minute hand length (stops inside the markers)
+
     // ---- settings ----
     var mAccent as Number = 0x00AA55;
-    var mTimeColor as Number = 0xFFFFAA;
-    var mTimeStyle as Number = 0;
-    var mFields as Array<Number> = [0, 1, 2];
+    var mFields as Array<Number> = [2, 0, 1];
     var mShowHijri as Boolean = true;
     var mHijriAdj as Number = 0;
     var mShowProgress as Boolean = true;
@@ -41,16 +52,16 @@ class SholatAnalogView extends WatchUi.WatchFace {
     var mLocSrc as Number = 0;
 
     // ---- fonts ----
-    var mTimeFont = null;
     var mDataFont = null;
     var mVec as Boolean = false;
-    var fRing = null;
-    var fRingNext = null;
     var fDate = null;
-    var fCount = null;
-    var fCountM = null;
-    var fCountS = null;
     var fHijri = null;
+    var fInit = null;
+    var fName = null;
+    var fBig = null;
+    var fBigM = null;
+    var fBigS = null;
+    var fAod = null;
 
     // ---- cached schedule ----
     var mSchedKey as String? = null;
@@ -67,8 +78,6 @@ class SholatAnalogView extends WatchUi.WatchFace {
     var mS as Float = 1.0;
     var mSleep as Boolean = false;
     var mBurnIn as Boolean = false;
-    var mAodFont = null;
-    var fAod = null;
 
     function initialize() {
         WatchFace.initialize();
@@ -105,11 +114,7 @@ class SholatAnalogView extends WatchUi.WatchFace {
         var th = prop("Theme", 0) as Number;
         if (th < 0 || th >= ACCENTS.size()) { th = 0; }
         mAccent = ACCENTS[th];
-        var tc = prop("TimeColor", 0) as Number;
-        mTimeColor = (tc == 1) ? 0xFFFFFF : ((tc == 2) ? mAccent : 0xFFFFAA);
-        if (th == 7 && tc == 0) { mTimeColor = 0xFFFFFF; }
-        mTimeStyle = prop("TimeStyle", 0) as Number;
-        mFields = [prop("Field1", 0) as Number, prop("Field2", 1) as Number, prop("Field3", 2) as Number];
+        mFields = [prop("Field1", 2) as Number, prop("Field2", 0) as Number, prop("Field3", 1) as Number];
         mShowHijri = prop("ShowHijri", true) as Boolean;
         mHijriAdj = prop("HijriAdj", 0) as Number;
         mShowProgress = prop("ShowProgress", true) as Boolean;
@@ -130,41 +135,33 @@ class SholatAnalogView extends WatchUi.WatchFace {
         return fallback;
     }
 
+    // All text is drawn straight (no radial text), so devices without vector
+    // fonts only swap in the bundled bitmap fonts; the layout stays the same.
     function loadFonts() as Void {
-        mTimeFont = WatchUi.loadResource(mTimeStyle == 1 ? Rez.Fonts.TimeOutline : Rez.Fonts.TimeSolid);
         mDataFont = WatchUi.loadResource(Rez.Fonts.DataFont);
-        mVec = (Graphics has :getVectorFont) && (Graphics.Dc has :drawRadialText);
-        fRing = mVec ? vfont(z(19), null) : null;
-        if (fRing == null) {
-            // No usable vector font on this device (e.g. vivoactive 5, venu 2, fr255):
-            // use bundled bitmap fonts and draw arc text glyph by glyph.
+        mVec = (Graphics has :getVectorFont);
+        fBig = mVec ? vfont(z(42), null) : null;
+        if (fBig == null) {
             mVec = false;
-            fRing = WatchUi.loadResource(Rez.Fonts.RingFont);
-            fRingNext = WatchUi.loadResource(Rez.Fonts.RingNextFont);
-            fDate = fRing;
-            fCount = WatchUi.loadResource(Rez.Fonts.CountFont);
-            fCountS = WatchUi.loadResource(Rez.Fonts.CountSFont);
-            fCountM = fCountS;
+            fDate = WatchUi.loadResource(Rez.Fonts.RingNextFont);
             fHijri = WatchUi.loadResource(Rez.Fonts.HijriFont);
-            if (mBurnIn) {
-                mAodFont = (mTimeStyle == 1) ? mTimeFont : WatchUi.loadResource(Rez.Fonts.TimeOutline);
-                fAod = fCountS;
-            }
+            fInit = fHijri;
+            fName = fDate;
+            fBig = WatchUi.loadResource(Rez.Fonts.CountFont);
+            fBigM = WatchUi.loadResource(Rez.Fonts.CountSFont);
+            fBigS = fBigM;
+            fAod = fBigM;
             return;
         }
-        fRingNext = vfont(z(22), Graphics.FONT_XTINY);
-        fDate = vfont(z(22), Graphics.FONT_XTINY);
-        fCount = vfont(z(32), Graphics.FONT_MEDIUM);
-        fCountM = vfont(z(30), Graphics.FONT_SMALL);
-        fCountS = vfont(z(28), Graphics.FONT_TINY);
-        fHijri = vfont(z(17), Graphics.FONT_XTINY);
-        if (mBurnIn) {
-            mAodFont = (mTimeStyle == 1) ? mTimeFont : WatchUi.loadResource(Rez.Fonts.TimeOutline);
-            fAod = vfont(z(24), Graphics.FONT_SMALL);
-        }
+        fDate = vfont(z(21), Graphics.FONT_XTINY);
+        fHijri = vfont(z(15), Graphics.FONT_XTINY);
+        fInit = vfont(z(15), Graphics.FONT_XTINY);
+        fName = vfont(z(22), Graphics.FONT_XTINY);
+        fBigM = vfont(z(36), Graphics.FONT_MEDIUM);
+        fBigS = vfont(z(30), Graphics.FONT_SMALL);
+        fAod = vfont(z(22), Graphics.FONT_TINY);
     }
 
-    // ------------------------------------------------------------------
     // Location: manual, or automatic (phone location via weather, last GPS fix)
     function updateLocation() as Void {
         var now = Time.now().value();
@@ -260,7 +257,7 @@ class SholatAnalogView extends WatchUi.WatchFace {
         ensureSchedule(g, tz);
 
         var nowM = clock.hour * 60 + clock.min;
-        var friday = (g.day_of_week == 6);
+        var dow = g.day_of_week as Number;    // 1 = Sunday ... 6 = Friday
 
         // which prayer is next?
         var k = 5;
@@ -271,124 +268,246 @@ class SholatAnalogView extends WatchUi.WatchFace {
         var nextT = (k < 5) ? mP[k] : mTomorrowFajr + 1440;
         var prevIdx = (k + 4) % 5;
         var prevT = (k > 0) ? mP[k - 1] : mP[4] - 1440;
+        var nFri = (nextIdx == 1) && (k < 5 ? dow == 6 : dow == 5);
+        var pFri = (prevIdx == 1) && (dow == 6);
+        var nName = nFri ? "JUMAT" : NAMES[nextIdx];
+        var pName = pFri ? "JUMAT" : NAMES[prevIdx];
 
-        // AMOLED always-on: outline time + next prayer only, shifted every minute
+        // "waktu masuk": the previous prayer started less than mAfter minutes ago
+        // (not for Subuh once the sun is up).
+        var since = nowM - prevT;
+        var entered = mAfter > 0 && since >= 0 && since < mAfter
+                      && !(prevIdx == 0 && nowM >= mSunrise && nowM < mP[1]);
+
+        // AMOLED always-on: hand outlines + next prayer only, shifted every minute
         if (mSleep && mBurnIn) {
-            drawAod(dc, clock, nextIdx, nextT, friday);
+            drawAod(dc, clock, nowM, nName, nextT);
             return;
         }
 
-        // 1) progress ring (prev prayer -> next prayer)
+        // 1) dial: minute track + hour indices
+        drawDial(dc);
+
+        // 2) progress arc, previous prayer -> next prayer; the lit part ends at the hour hand
         if (mShowProgress) {
-            var span = nextT - prevT;
-            var frac = (span > 0) ? (nowM - prevT).toFloat() / span : 0.0;
-            if (frac < 0) { frac = 0.0; }
-            if (frac > 1) { frac = 1.0; }
-            dc.setPenWidth(z(2));
-            dc.setColor(0x555555, Graphics.COLOR_TRANSPARENT);
-            dc.drawCircle(cx, cy, R - z(3));
-            if (frac > 0.005) {
-                dc.setPenWidth(z(5));
-                dc.setColor(mAccent, Graphics.COLOR_TRANSPARENT);
-                if (frac >= 0.999) {
-                    dc.drawCircle(cx, cy, R - z(3));
-                } else {
-                    var end = 90 - (360 * frac).toNumber();
-                    if (end < 0) { end += 360; }
-                    dc.drawArc(cx, cy, R - z(3), Graphics.ARC_CLOCKWISE, 90, end);
-                }
-            }
+            drawProgress(dc, prevT, nextT, nowM);
         }
 
-        // 2) ring of 5 prayers, next one on top
-        if (mVec) {
-            var SP = 50;
-            for (var j = -2; j <= 2; j++) {
-                var idx = (nextIdx + j + 5) % 5;
-                var tm = mP[idx];
-                if (j == 0) { tm = nextT % 1440; }
-                var nm = (idx == 1 && friday) ? "JUM" : SHORT[idx];
-                dc.setColor(j == 0 ? mAccent : 0xAAAAAA, Graphics.COLOR_TRANSPARENT);
-                drawArcText(dc, nm + " " + fmtHM(tm), j == 0 ? fRingNext : fRing, 90 - j * SP, R - z(16), true);
-            }
-        } else {
-            drawPrayerRows(dc, nextIdx, nextT, friday);
+        // 3) prayer markers for the next 12 hours (+ the one that just started)
+        drawMarkers(dc, nowM, nextT, dow);
+        if (entered) {
+            drawMarker(dc, prevT, prevIdx, pFri, true);
         }
 
-        // 3) date
-        dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
-        var dow = (g.day_of_week as Number) - 1;
+        // 4) top field, date, Hijri date
+        drawField(dc, mFields[0], cx, z(60), 0);
         var mon = MONTHS[(g.month as Number) - 1];
-        var dateL = DAYS[dow] + ", " + g.day + " " + mon;
-        if (dc.getTextWidthInPixels(dateL, fDate) > z(124)) {
-            dateL = DAYS3[dow] + ", " + g.day + " " + mon;
+        var dateL = DAYS[dow - 1] + ", " + g.day + " " + mon;
+        if (dc.getTextWidthInPixels(dateL, fDate) > z(150)) {
+            dateL = DAYS3[dow - 1] + ", " + g.day + " " + mon;
         }
-        dc.drawText(cx, z(44), fDate, dateL, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
-
-        // 4) big time
-        var h = clock.hour;
-        if (!System.getDeviceSettings().is24Hour) {
-            h = h % 12;
-            if (h == 0) { h = 12; }
-        }
-        var timeStr = h.format("%02d") + ":" + clock.min.format("%02d");
-        dc.setColor(mTimeColor, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(cx, z(106), mTimeFont, timeStr, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
-
-        // 5) next prayer / countdown
-        var since = nowM - prevT;
-        var line;
-        var lineS;
-        var alt;
-        var pName = (prevIdx == 1 && friday) ? "JUMAT" : NAMES[prevIdx];
-        var nName = (nextIdx == 1 && friday) ? "JUMAT" : NAMES[nextIdx];
-        if (mAfter > 0 && since >= 0 && since < mAfter && !(prevIdx == 0 && nowM >= mSunrise && nowM < mP[1])) {
-            line = (since == 0) ? "WAKTU " + pName : pName + " " + since + "m lalu";
-            lineS = "WAKTU " + pName;
-            alt = pName;
-        } else {
-            var rem = nextT - nowM;
-            var remS = (rem >= 60) ? "" + (rem / 60) + "j " + (rem % 60) + "m" : "" + rem + "m";
-            line = nName + " " + remS;
-            lineS = (nName.length() > 5 ? SHORT[nextIdx] : nName) + " " + remS;
-            alt = remS;
-        }
-        dc.setColor(mAccent, Graphics.COLOR_TRANSPARENT);
-        drawFit(dc, cx, z(161), [line, lineS, alt], [fCount, fCountM, fCountS], z(194));
-
-        // 6) data row
-        drawDataRow(dc, z(193));
-
-        // 7) Hijri date along the bottom edge
-        if (mShowHijri && mVec) {
+        dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(cx, z(85), fDate, dateL, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+        if (mShowHijri) {
             var jd = PrayerTimes.jdn(g.year as Number, g.month as Number, g.day as Number) + mHijriAdj;
             if (nowM >= mP[3]) { jd += 1; }   // Islamic day starts at Maghrib
             var hj = PrayerTimes.hijriFromJdn(jd);
-            var hs = "" + hj[0] + " " + HMONTHS[(hj[1] - 1) % 12] + " " + hj[2];
-            dc.setColor(0xAAAAAA, Graphics.COLOR_TRANSPARENT);
-            drawArcText(dc, hs, fHijri, 270, R - z(15), false);
+            dc.setColor(0x999999, Graphics.COLOR_TRANSPARENT);
+            dc.drawText(cx, z(104), fHijri, "" + hj[0] + " " + HMONTHS[(hj[1] - 1) % 12] + " " + hj[2],
+                        Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
         }
+
+        // 5) side fields at 9 and 3 o'clock
+        drawField(dc, mFields[1], z(48), cy, 1);
+        drawField(dc, mFields[2], z(212), cy, 2);
+
+        // 6) next prayer + countdown (two lines), or "waktu masuk" state
+        var top;
+        var big;
+        if (entered) {
+            top = pName;
+            big = (since == 0) ? "MASUK" : "" + since + "m lalu";
+        } else {
+            top = nName;
+            var rem = nextT - nowM;
+            big = (rem >= 60) ? "" + (rem / 60) + "j " + (rem % 60) + "m" : "" + rem + "m";
+        }
+        var yName = z(165);
+        if (entered) {
+            // inverted pill so the start of a prayer stands out (watch faces can't vibrate)
+            var w = dc.getTextWidthInPixels(top, fName) + z(16);
+            var h = dc.getFontHeight(fName);
+            dc.setColor(mAccent, Graphics.COLOR_TRANSPARENT);
+            dc.fillRoundedRectangle(cx - w / 2, yName - h / 2, w, h, z(5));
+            dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
+        } else {
+            dc.setColor(mAccent, Graphics.COLOR_TRANSPARENT);
+        }
+        dc.drawText(cx, yName, fName, top, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+        dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+        drawFit(dc, cx, z(196), [big], [fBig, fBigM, fBigS], z(124));
+
+        // 7) hands on top of everything
+        var hT = ((clock.hour % 12) * 60 + clock.min) / 2.0;
+        var mT = clock.min * 6.0;
+        drawHand(dc, hT, L_HOUR, 12, 4.5, 9, false);
+        drawHand(dc, mT, L_MIN, 14, 3.2, 10, false);
+        dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
+        dc.fillCircle(cx, cy, z(7));
+        dc.setColor(mAccent, Graphics.COLOR_TRANSPARENT);
+        dc.fillCircle(cx, cy, z(5));
+        dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
+        dc.fillCircle(cx, cy, z(2));
     }
 
     // ------------------------------------------------------------------
-    function timeString(clock) as String {
-        var h = clock.hour;
-        if (!System.getDeviceSettings().is24Hour) {
-            h = h % 12;
-            if (h == 0) { h = 12; }
-        }
-        return h.format("%02d") + ":" + clock.min.format("%02d");
+    // Geometry. theta = clockwise degrees from 12 o'clock, r = radius in design px.
+    function px(theta as Float, r as Float) as Number {
+        return (cx + r * mS * Math.sin(Math.toRadians(theta)) + 0.5).toNumber();
     }
 
-    // Burn-in safe Always-On screen: few lit pixels, position drifts each minute
-    function drawAod(dc as Dc, clock, nextIdx as Number, nextT as Number, friday as Boolean) as Void {
-        var ox = ((clock.min % 5) - 2) * z(4);
-        var oy = (((clock.min / 5) % 3) - 1) * z(4);
-        dc.setColor(0x999999, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(cx + ox, z(112) + oy, mAodFont, timeString(clock), Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
-        var nm = (nextIdx == 1 && friday) ? "JUMAT" : NAMES[nextIdx];
+    function py(theta as Float, r as Float) as Number {
+        return (cy - r * mS * Math.cos(Math.toRadians(theta)) + 0.5).toNumber();
+    }
+
+    // minutes of the day -> hour-hand angle on a 12-hour dial
+    function angleOf(m as Number) as Float {
+        return ((((m % 720) + 720) % 720) / 2.0).toFloat();
+    }
+
+    // clock angle -> Dc.drawArc degrees (0 = 3 o'clock, counter-clockwise)
+    function arcDeg(theta as Float) as Number {
+        var a = (90.0 - theta + 0.5).toNumber();
+        return ((a % 360) + 360) % 360;
+    }
+
+    function drawDial(dc as Dc) as Void {
+        for (var i = 0; i < 60; i++) {
+            var t = (i * 6).toFloat();
+            if (i % 5 == 0) {
+                dc.setPenWidth(i == 0 ? z(5) : z(3));
+                dc.setColor(i == 0 ? mAccent : 0xBBBBBB, Graphics.COLOR_TRANSPARENT);
+                dc.drawLine(px(t, 116.0), py(t, 116.0), px(t, R_TICK.toFloat()), py(t, R_TICK.toFloat()));
+            } else {
+                dc.setPenWidth(z(1) < 1 ? 1 : z(1));
+                dc.setColor(0x555555, Graphics.COLOR_TRANSPARENT);
+                dc.drawLine(px(t, 123.0), py(t, 123.0), px(t, R_TICK.toFloat()), py(t, R_TICK.toFloat()));
+            }
+        }
+    }
+
+    function drawProgress(dc as Dc, prevT as Number, nextT as Number, nowM as Number) as Void {
+        var span = nextT - prevT;
+        if (span <= 0 || span >= 720) { return; }   // can't be shown on a 12-hour dial
+        var r = z(R_ARC);
+        var a0 = arcDeg(angleOf(prevT));
+        dc.setPenWidth(z(3));
+        dc.setColor(0x333333, Graphics.COLOR_TRANSPARENT);
+        dc.drawArc(cx, cy, r, Graphics.ARC_CLOCKWISE, a0, arcDeg(angleOf(nextT)));
+        var done = nowM - prevT;
+        if (done >= 2) {
+            if (done > span) { done = span; }
+            dc.setPenWidth(z(4));
+            dc.setColor(mAccent, Graphics.COLOR_TRANSPARENT);
+            dc.drawArc(cx, cy, r, Graphics.ARC_CLOCKWISE, a0, arcDeg(angleOf(prevT + done)));
+        }
+    }
+
+    // Only prayers within the next 12 hours, so every angle on the dial means one time.
+    function drawMarkers(dc as Dc, nowM as Number, nextT as Number, dow as Number) as Void {
+        for (var d = 0; d <= 1; d++) {
+            for (var i = 0; i < 5; i++) {
+                var t = (d == 0) ? mP[i] : ((i == 0) ? mTomorrowFajr : mP[i]) + 1440;
+                if (t <= nowM || t > nowM + 720) { continue; }
+                var fri = (i == 1) && (d == 0 ? dow == 6 : dow == 5);
+                drawMarker(dc, t, i, fri, t == nextT);
+            }
+        }
+    }
+
+    function drawMarker(dc as Dc, t as Number, idx as Number, fri as Boolean, hi as Boolean) as Void {
+        var th = angleOf(t);
+        dc.setPenWidth(hi ? z(5) : z(3));
+        dc.setColor(hi ? mAccent : 0x999999, Graphics.COLOR_TRANSPARENT);
+        dc.drawLine(px(th, R_MK_IN.toFloat()), py(th, R_MK_IN.toFloat()), px(th, R_MK_OUT.toFloat()), py(th, R_MK_OUT.toFloat()));
+        dc.setColor(hi ? mAccent : 0xAAAAAA, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(px(th, R_INIT.toFloat()), py(th, R_INIT.toFloat()), fInit, fri ? "J" : INITIAL[idx],
+                    Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+    }
+
+    // Sword hand with a black outline so text under it stays readable.
+    // outline=true draws only the edges (AMOLED always-on).
+    function drawHand(dc as Dc, theta as Float, len as Number, tail as Number, halfW as Float, tip as Number, outline as Boolean) as Void {
+        if (!outline) {
+            dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
+            dc.fillPolygon(handPoly(theta, len + 2, tail + 2, halfW + 1.6, tip));
+            dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+            dc.fillPolygon(handPoly(theta, len, tail, halfW, tip));
+            return;
+        }
+        var p = handPoly(theta, len, tail, halfW, tip);
+        dc.setPenWidth(z(1) < 1 ? 1 : z(1));
+        for (var i = 0; i < p.size(); i++) {
+            var q = p[(i + 1) % p.size()];
+            dc.drawLine(p[i][0], p[i][1], q[0], q[1]);
+        }
+    }
+
+    function handPoly(theta as Float, len as Number, tail as Number, halfW as Float, tip as Number) as Array {
+        var r = Math.toRadians(theta);
+        var ux = Math.sin(r) * mS;     // along the hand
+        var uy = -Math.cos(r) * mS;
+        var nx = -uy;                  // across the hand
+        var ny = ux;
+        var pts = [[-tail, -halfW], [len - tip, -halfW], [len, 0.0], [len - tip, halfW], [-tail, halfW]];
+        var out = [];
+        for (var i = 0; i < pts.size(); i++) {
+            var a = pts[i][0];
+            var b = pts[i][1];
+            out.add([(cx + a * ux + b * nx + 0.5).toNumber(), (cy + a * uy + b * ny + 0.5).toNumber()]);
+        }
+        return out;
+    }
+
+    // Burn-in safe always-on screen: thin hand outlines, next-prayer marker and a
+    // small countdown; everything shifts a few pixels every minute.
+    function drawAod(dc as Dc, clock, nowM as Number, nName as String, nextT as Number) as Void {
+        var cx0 = cx;
+        var cy0 = cy;
+        cx += ((clock.min % 5) - 2) * z(3);
+        cy += (((clock.min / 5) % 3) - 1) * z(3);
+
+        var th = angleOf(nextT);
+        dc.setPenWidth(z(3));
         dc.setColor(mAccent, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(cx + ox, z(172) + oy, fAod, nm + " " + fmtHM(nextT), Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+        dc.drawLine(px(th, R_MK_IN.toFloat()), py(th, R_MK_IN.toFloat()), px(th, R_MK_OUT.toFloat()), py(th, R_MK_OUT.toFloat()));
+
+        var rem = nextT - nowM;
+        var remS = (rem >= 60) ? "" + (rem / 60) + "j " + (rem % 60) + "m" : "" + rem + "m";
+        dc.drawText(cx, cy + z(62), fAod, nName + " " + remS, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+
+        dc.setColor(0x888888, Graphics.COLOR_TRANSPARENT);
+        drawHand(dc, ((clock.hour % 12) * 60 + clock.min) / 2.0, L_HOUR, 12, 4.5, 9, true);
+        drawHand(dc, clock.min * 6.0, L_MIN, 14, 3.2, 10, true);
+        dc.setPenWidth(z(1) < 1 ? 1 : z(1));
+        dc.drawCircle(cx, cy, z(4));
+
+        cx = cx0;
+        cy = cy0;
+    }
+
+    // ------------------------------------------------------------------
+    // One data field: icon + value. align 0 = centered on x, 1 = starts at x, 2 = ends at x.
+    function drawField(dc as Dc, id as Number, x as Number, y as Number, align as Number) as Void {
+        if (id < 0 || id >= 11) { return; }
+        var v = fieldValue(id);
+        var iconW = z(13);
+        var w = iconW + z(3) + dc.getTextWidthInPixels(v, mDataFont);
+        var x0 = (align == 0) ? x - w / 2 : ((align == 1) ? x : x - w);
+        dc.setColor(mAccent, Graphics.COLOR_TRANSPARENT);
+        drawIcon(dc, id, x0, y);
+        dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(x0 + iconW + z(3), y, mDataFont, v, Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
     }
 
     // scale a 260px-design value to this screen
@@ -427,76 +546,6 @@ class SholatAnalogView extends WatchUi.WatchFace {
         }
         var last = texts[texts.size() - 1];
         dc.drawText(x, y, fonts[fonts.size() - 1], last, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
-    }
-
-    // Devices without vector fonts can't rotate text, so the ring becomes
-    // straight rows: next prayer on top, the other four in two rows at the bottom.
-    function drawPrayerRows(dc as Dc, nextIdx as Number, nextT as Number, friday as Boolean) as Void {
-        var J = Graphics.TEXT_JUSTIFY_VCENTER;
-        var nm = (nextIdx == 1 && friday) ? "JUMAT" : NAMES[nextIdx];
-        dc.setColor(mAccent, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(cx, z(23), fRingNext, nm + " " + fmtHM(nextT), Graphics.TEXT_JUSTIFY_CENTER | J);
-        dc.setColor(0xAAAAAA, Graphics.COLOR_TRANSPARENT);
-        var ys = [z(216), z(237)];
-        var fs = [fRing, fHijri];
-        for (var k = 1; k <= 2; k++) {
-            var a = (nextIdx - k + 5) % 5;
-            var b = (nextIdx + k) % 5;
-            var na = (a == 1 && friday) ? "JUM" : SHORT[a];
-            var nb = (b == 1 && friday) ? "JUM" : SHORT[b];
-            dc.drawText(cx - z(3), ys[k - 1], fs[k - 1], na + " " + fmtHM(mP[a]), Graphics.TEXT_JUSTIFY_RIGHT | J);
-            dc.drawText(cx + z(3), ys[k - 1], fs[k - 1], nb + " " + fmtHM(mP[b]), Graphics.TEXT_JUSTIFY_LEFT | J);
-        }
-    }
-
-    // Text along the bezel. top=true reads clockwise (upper half),
-    // top=false reads counter-clockwise (bottom half, upright).
-    function drawArcText(dc as Dc, txt as String, font, angle as Number, radius as Number, top as Boolean) as Void {
-        if (mVec) {
-            dc.drawRadialText(cx, cy, font, txt, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER,
-                              angle, radius, top ? Graphics.RADIAL_TEXT_DIRECTION_CLOCKWISE : Graphics.RADIAL_TEXT_DIRECTION_COUNTER_CLOCKWISE);
-        } else {
-            dc.drawText(cx + radius * Math.cos(Math.toRadians(angle)), cy - radius * Math.sin(Math.toRadians(angle)),
-                        font, txt, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
-        }
-    }
-
-    // ------------------------------------------------------------------
-    // Data fields: 0 HR, 1 battery, 2 steps, 3 calories, 4 body battery, 5 stress,
-    // 6 distance, 7 floors, 8 notifications, 9 solar, 10 intensity minutes, 11 none
-    function drawDataRow(dc as Dc, y as Number) as Void {
-        var vals = [];
-        var ids = [];
-        for (var i = 0; i < 3; i++) {
-            var id = mFields[i];
-            if (id >= 0 && id < 11) {
-                ids.add(id);
-                vals.add(fieldValue(id));
-            }
-        }
-        var n = ids.size();
-        if (n == 0) { return; }
-        var iconW = z(13);
-        var gap = z(9);
-        var widths = [];
-        var total = 0;
-        for (var i = 0; i < n; i++) {
-            var w = dc.getTextWidthInPixels(vals[i], mDataFont);
-            widths.add(w);
-            total += iconW + z(2) + w;
-        }
-        var maxW = z(196);
-        if (total + gap * (n - 1) > maxW) { gap = z(5); }
-        total += gap * (n - 1);
-        var x = cx - total / 2;
-        for (var i = 0; i < n; i++) {
-            dc.setColor(mAccent, Graphics.COLOR_TRANSPARENT);
-            drawIcon(dc, ids[i], x, y);
-            x += iconW + z(2);
-            dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
-            dc.drawText(x, y, mDataFont, vals[i], Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
-            x += widths[i] + gap;
-        }
     }
 
     function thousands(v as Number) as String {

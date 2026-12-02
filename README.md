@@ -6,6 +6,8 @@ calibration against api.aladhan.com, Hijri date, on-watch settings). Only the cl
 
 > Status: work in progress. See [STATUS.md](STATUS.md).
 
+![Preview](docs/preview.png)
+
 ## Design
 - **Prayer markers on the rim** at their 12-hour angle. Only prayers within the next 12 hours are shown,
   so every marker is unambiguous. The next prayer is highlighted in the theme color.

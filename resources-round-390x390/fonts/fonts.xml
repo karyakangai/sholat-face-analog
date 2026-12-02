@@ -1,8 +1,5 @@
 <fonts>
-    <font id="TimeSolid" filename="time_solid.fnt" antialias="true" filter="0123456789: "/>
-    <font id="TimeOutline" filename="time_outline.fnt" antialias="true" filter="0123456789: "/>
     <font id="DataFont" filename="data.fnt" antialias="true" filter="0123456789%,.k-:/ "/>
-    <font id="RingFont" filename="ring_font.fnt" antialias="true"/>
     <font id="RingNextFont" filename="ring_next_font.fnt" antialias="true"/>
     <font id="CountFont" filename="count_font.fnt" antialias="true"/>
     <font id="CountSFont" filename="count_s_font.fnt" antialias="true"/>

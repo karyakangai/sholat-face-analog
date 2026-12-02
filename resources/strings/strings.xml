@@ -1,14 +1,12 @@
 <strings>
     <string id="AppName">Sholat Face Analog</string>
     <string id="sTheme">Tema warna</string>
-    <string id="sTimeStyle">Gaya angka jam</string>
-    <string id="sTimeColor">Warna angka jam</string>
-    <string id="sField1">Data kiri</string>
-    <string id="sField2">Data tengah</string>
-    <string id="sField3">Data kanan</string>
+    <string id="sField1">Data atas</string>
+    <string id="sField2">Data kiri (jam 9)</string>
+    <string id="sField3">Data kanan (jam 3)</string>
     <string id="sShowHijri">Tampilkan tanggal Hijriah</string>
     <string id="sHijriAdj">Koreksi Hijriah (hari, -2..2)</string>
-    <string id="sShowProgress">Cincin progres ke sholat berikutnya</string>
+    <string id="sShowProgress">Busur progres ke sholat berikutnya</string>
     <string id="sAfterWindow">Tampilkan "WAKTU ..." selama (menit)</string>
     <string id="sLocSrc">Sumber lokasi</string>
     <string id="sLat">Lintang manual (contoh -6.20792)</string>
@@ -30,12 +28,6 @@
     <string id="tRed">Merah</string>
     <string id="tPurple">Ungu</string>
     <string id="tWhite">Putih (monokrom)</string>
-
-    <string id="ySolid">Solid tebal</string>
-    <string id="yOutline">Outline</string>
-    <string id="cCream">Krem</string>
-    <string id="cWhite">Putih</string>
-    <string id="cAccent">Sama dengan warna tema</string>
 
     <string id="fHR">Detak jantung</string>
     <string id="fBat">Baterai</string>

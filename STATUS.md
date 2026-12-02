@@ -6,7 +6,7 @@ Last updated: 2026-12-02
 | Version | Status | Notes |
 |---|---|---|
 | 0.1 | Scaffold | Code copied from sholat-face 1.1.1, renamed |
-| 0.2 | Ready to build | Analog layout (`SholatAnalogView.mc`), digital-only settings/fonts removed. Not compiled yet |
+| 0.2 | Builds, runs in simulator (2026-12-02) | Analog layout (`SholatAnalogView.mc`), digital-only settings/fonts removed. Not yet on the watch |
 
 - App ID (manifest): `29179e7a95dc4ad69750a8f77e2a2cc7` (separate app, do NOT reuse Sholat Face's `5a1e7c3d…`)
 - Developer key: same key as Sholat Face (on Febi's Mac, never committed)
@@ -17,7 +17,14 @@ Last updated: 2026-12-02
 monkeyc -f monkey.jungle -d fr955 -o bin/SholatFaceAnalog.prg -y <developer_key.der> -r
 monkeyc -f monkey.jungle -e -o bin/SholatFaceAnalog.iq -y <developer_key.der> -r
 ```
-Simulator/SDK not available in the cloud workspace: write code + Python PNG previews there, build and test on Febi's Mac/FR955.
+Build runs on Febi's Mac (set up 2026-12-02): SDK Manager with SDK 9.3.0 + device files, Java = Temurin (brew).
+Repo on the Mac: `~/Documents/KaryaKangAI/sholat-face-analog`; key: `~/Documents/KaryaKangAI/Garmin_Sholat_Whatch_Face/sholatface_developer_key.der`.
+```bash
+export PATH="$(ls -d ~/Library/Application\ Support/Garmin/ConnectIQ/Sdks/*/bin | tail -1):$PATH"
+connectiq & monkeydo bin/SholatFaceAnalog.prg fr955     # simulator
+```
+Simulator defaults to a Kansas position with the Mac's time zone, so prayer times look wrong: use Settings → Set Position (-6.2088, 106.8456).
+The cloud workspace can download the SDK but not the device files (need Garmin login), so it cannot compile.
 
 ## Layout notes (agreed 2026-12-02)
 - Base: snapshot 2 structure (index ticks, open center) + minute track on the rim. Accent = theme color.
@@ -34,7 +41,9 @@ Simulator/SDK not available in the cloud workspace: write code + Python PNG prev
 - [x] Create GitHub repo `karyakangai/sholat-face-analog` and push scaffold
 - [x] Analog layout (`onUpdate`, `drawAod`) + `tools/preview.py` analog version (`docs/preview.png`)
 - [x] Settings: dropped TimeStyle/TimeColor; dropped time_solid/time_outline/ring_font fonts
-- [ ] First compile with SDK 9.3 on Febi's Mac (fix any type-check errors)
+- [x] First compile with SDK 9.3 on Febi's Mac (BUILD SUCCESSFUL, no changes needed)
+- [ ] Sideload to FR955 (planned 2026-12-03)
+- [ ] Decide: initial "I" looks like a tick mark; keep, or use 3-letter labels
 - [ ] Test on FR955: hands over countdown text readable? initials at 3/9 o'clock not touching side fields?
 - [ ] Check other resolutions (218–454 px) + AOD on an AMOLED device + bitmap-font devices (vivoactive 5)
 - [ ] Store assets (icon, screenshots, hero) + listing "Sholat Face Analog: Islamic Prayer Times"

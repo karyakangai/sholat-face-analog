@@ -2,7 +2,7 @@
 
 Usage: python3 tools/preview.py [out_dir]
 Renders: normal (13:24, Ashar next), "waktu masuk" (15:08), gold theme, AMOLED always-on.
-Fonts: Roboto Condensed for everything (on the watch the data values use Bebas Neue).
+Fonts: Roboto Condensed; data values in Bebas Neue if BEBAS (env) points to the TTF.
 """
 from PIL import Image, ImageDraw, ImageFont
 import math, os, sys
@@ -13,6 +13,7 @@ S = 4                     # supersampling
 W = 260 * S
 C = 130
 ROBO = '/usr/share/fonts/truetype/google-fonts/ofl/roboto/Roboto[wdth,wght].ttf'
+BEBAS = os.environ.get('BEBAS', '/home/claude/fonts/BebasNeue-Regular.ttf')  # data values on the watch
 
 # Jakarta, 2 Dec 2026 (Kemenag), minutes of the day
 P = [4*60+3, 11*60+41, 15*60+3, 17*60+52, 19*60+6]
@@ -70,8 +71,14 @@ def steps(d, x, y, col):
         d.ellipse([(ex - 2) * S, (cy_ - 2) * S, (ex + 2) * S, (cy_ + 2) * S], fill=col)
 
 
+def datafont(size=24):
+    if os.path.exists(BEBAS):
+        return ImageFont.truetype(BEBAS, int(size * S))
+    return rc(20, 600)
+
+
 def field(d, icon, val, x, y, align, acc):
-    f = rc(20, 600); w = 13 + 3 + f.getlength(val) / S
+    f = datafont(); w = 13 + 3 + f.getlength(val) / S
     x0 = x - w / 2 if align == 0 else (x if align == 1 else x - w)
     icon(d, x0, y, acc); text(d, x0 + 16, y, val, f, WHITE, 'lm')
 

@@ -42,8 +42,10 @@ The cloud workspace can download the SDK but not the device files (need Garmin l
 - [x] Analog layout (`onUpdate`, `drawAod`) + `tools/preview.py` analog version (`docs/preview.png`)
 - [x] Settings: dropped TimeStyle/TimeColor; dropped time_solid/time_outline/ring_font fonts
 - [x] First compile with SDK 9.3 on Febi's Mac (BUILD SUCCESSFUL, no changes needed)
-- [ ] Sideload to FR955 (planned 2026-12-03)
+- [x] Decided 2026-12-03: skip sideload, upload to the Store as a normal (not beta) app and test by downloading it from the developer dashboard while it is pending review
 - [ ] Decide: initial "I" looks like a tick mark; keep, or use 3-letter labels
 - [ ] Test on FR955: hands over countdown text readable? initials at 3/9 o'clock not touching side fields?
 - [ ] Check other resolutions (218–454 px) + AOD on an AMOLED device + bitmap-font devices (vivoactive 5)
-- [ ] Store assets (icon, screenshots, hero) + listing "Sholat Face Analog: Islamic Prayer Times"
+- [x] Store assets in `store/` (`tools/mkstore.py`) + `store/listing.md`
+- [ ] Simulator check fr965 (AMOLED/AOD), vivoactive5 (bitmap fonts), fenix7x (280 px) before upload
+- [ ] Build `.iq` (`-e`), upload v1.0.0, test on FR955 from the developer dashboard (incl. phone settings)

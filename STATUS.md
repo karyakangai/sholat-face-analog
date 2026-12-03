@@ -6,6 +6,7 @@ Last updated: 2026-12-02
 | Version | Status | Notes |
 |---|---|---|
 | 0.1 | Scaffold | Code copied from sholat-face 1.1.1, renamed |
+| 1.0.0 | Submitted to Connect IQ Store 2026-12-03, pending review | Store page: https://apps.garmin.com/apps/5f2cf4f1-3538-431c-81a0-c8fa6228de2f |
 | 0.2 | Builds, runs in simulator (2026-12-02) | Analog layout (`SholatAnalogView.mc`), digital-only settings/fonts removed. Not yet on the watch |
 
 - App ID (manifest): `29179e7a95dc4ad69750a8f77e2a2cc7` (separate app, do NOT reuse Sholat Face's `5a1e7c3d…`)
@@ -47,5 +48,7 @@ The cloud workspace can download the SDK but not the device files (need Garmin l
 - [ ] Test on FR955: hands over countdown text readable? initials at 3/9 o'clock not touching side fields?
 - [ ] Check other resolutions (218–454 px) + AOD on an AMOLED device + bitmap-font devices (vivoactive 5)
 - [x] Store assets in `store/` (`tools/mkstore.py`) + `store/listing.md`
-- [ ] Simulator check fr965 (AMOLED/AOD), vivoactive5 (bitmap fonts), fenix7x (280 px) before upload
-- [ ] Build `.iq` (`-e`), upload v1.0.0, test on FR955 from the developer dashboard (incl. phone settings)
+- [x] Build `.iq` (`-e`, 61 device variants) and submit v1.0.0 (2026-12-03). Privacy URL karyakangai.com/sholat/privasi, contact febihariadi@gmail.com, category Analog
+- [ ] Test on FR955 once downloadable (Download button was disabled right after submit), incl. phone settings
+- [ ] Simulator check fr965 (AMOLED/AOD), vivoactive5 (bitmap fonts), fenix7x (280 px) — skipped before submit
+- [ ] Privacy page karyakangai.com/sholat/privasi: mention it also covers Sholat Face Analog
